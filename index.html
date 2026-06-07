@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danzad Malditos — Transmisión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="broadcast.css" />
+</head>
+<body>
+
+  <!-- ─── CANVAS DE PARTÍCULAS (fondo global) ─── -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ─── OVERLAY DE TRANSICIÓN ─── -->
+  <div id="transition-overlay"></div>
+
+  <!-- ══════════════════════════════════════════
+       ESTADO 1: WAITING
+  ══════════════════════════════════════════ -->
+  <section id="state-waiting" class="state" aria-live="polite">
+    <div class="waiting-header">
+      <div class="brand-logo">RL</div>
+      <h1 class="waiting-title">DANZAD MALDITOS</h1>
+      <p class="waiting-subtitle">Esperando inicio de votación</p>
+      <div class="waiting-pulse-ring"></div>
+    </div>
+    <div class="waiting-grid" id="waiting-participants-grid">
+      <!-- Cards generadas por JS -->
+    </div>
+    <div class="waiting-footer">
+      <span class="dot-flash"></span>
+      <span class="dot-flash" style="animation-delay:.3s"></span>
+      <span class="dot-flash" style="animation-delay:.6s"></span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ESTADO 2: VOTING
+  ══════════════════════════════════════════ -->
+  <section id="state-voting" class="state" aria-live="polite">
+    <div class="voting-bg-text" aria-hidden="true">VOTE</div>
+    <div class="voting-content">
+      <div class="voting-round-badge" id="voting-round-badge">RONDA 1</div>
+      <h2 class="voting-title">Votación en curso</h2>
+      <div class="voting-timer-wrap">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <circle class="timer-ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="timer-ring-fill" id="timer-ring-fill" cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="timer-number" id="timer-number">--</div>
+      </div>
+      <p class="voting-hint">Empareja a los bailarines desde tu dispositivo</p>
+    </div>
+    <div class="voting-participants-strip" id="voting-participants-strip">
+      <!-- miniaturas generadas por JS -->
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ESTADO 3: CONSOLIDATION
+  ══════════════════════════════════════════ -->
+  <section id="state-consolidation" class="state" aria-live="assertive">
+    <div class="cons-overlay"></div>
+    <div class="cons-content">
+      <div class="cons-label">RESULTADOS</div>
+      <h2 class="cons-title" id="cons-title">Consolidando resultados</h2>
+      <div class="cons-progress">
+        <div class="cons-bar" id="cons-bar"></div>
+      </div>
+    </div>
+
+    <!-- Sub-vista: revelación de pareja individual -->
+    <div class="pair-reveal" id="pair-reveal">
+      <div class="pair-reveal-number" id="pair-reveal-number">PAREJA 1</div>
+      <div class="pair-reveal-photos">
+        <div class="pair-photo-wrap" id="pair-photo-a">
+          <img class="pair-photo" id="pair-img-a" src="" alt="" />
+          <span class="pair-name" id="pair-name-a"></span>
+        </div>
+        <div class="pair-vs-icon">♥</div>
+        <div class="pair-photo-wrap" id="pair-photo-b">
+          <img class="pair-photo" id="pair-img-b" src="" alt="" />
+          <span class="pair-name" id="pair-name-b"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ESTADO 4: PAIRS
+  ══════════════════════════════════════════ -->
+  <section id="state-pairs" class="state" aria-live="polite">
+    <div class="pairs-header">
+      <div class="brand-logo">RL</div>
+      <h2 class="pairs-title">PAREJAS ACTIVAS</h2>
+    </div>
+    <div class="pairs-grid" id="pairs-grid">
+      <!-- generado por JS -->
+    </div>
+
+    <!-- Sub-overlay: eliminación de participante -->
+    <div class="elimination-overlay" id="elim-participant-overlay">
+      <div class="elim-content">
+        <div class="elim-badge">PARTICIPANTE ELIMINADO</div>
+        <div class="elim-photo-wrap">
+          <img class="elim-photo" id="elim-participant-img" src="" alt="" />
+          <div class="elim-desaturation-layer"></div>
+        </div>
+        <h3 class="elim-name" id="elim-participant-name"></h3>
+      </div>
+    </div>
+
+    <!-- Sub-overlay: eliminación de pareja -->
+    <div class="elimination-overlay" id="elim-pair-overlay">
+      <div class="elim-content">
+        <div class="elim-badge">PAREJA ELIMINADA</div>
+        <div class="elim-pair-photos">
+          <div class="elim-photo-wrap small">
+            <img class="elim-photo" id="elim-pair-img-a" src="" alt="" />
+            <div class="elim-desaturation-layer"></div>
+          </div>
+          <div class="elim-photo-wrap small">
+            <img class="elim-photo" id="elim-pair-img-b" src="" alt="" />
+            <div class="elim-desaturation-layer"></div>
+          </div>
+        </div>
+        <h3 class="elim-name" id="elim-pair-name"></h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ESTADO 5: WINNER
+  ══════════════════════════════════════════ -->
+  <section id="state-winner" class="state" aria-live="assertive">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="winner-content">
+      <div class="winner-crown">♛</div>
+      <h2 class="winner-title">GANADORES</h2>
+      <div class="winner-photos">
+        <div class="winner-photo-wrap" id="winner-photo-wrap-a">
+          <img class="winner-photo" id="winner-img-a" src="" alt="" />
+          <div class="winner-glow-ring"></div>
+          <span class="winner-name" id="winner-name-a"></span>
+        </div>
+        <div class="winner-x">✦</div>
+        <div class="winner-photo-wrap" id="winner-photo-wrap-b">
+          <img class="winner-photo" id="winner-img-b" src="" alt="" />
+          <div class="winner-glow-ring"></div>
+          <span class="winner-name" id="winner-name-b"></span>
+        </div>
+      </div>
+      <p class="winner-subtitle">DANZAD MALDITOS</p>
+    </div>
+  </section>
+
+  <script type="module" src="broadcast.js"></script>
+</body>
+</html>
